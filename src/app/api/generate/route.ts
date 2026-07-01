@@ -12,9 +12,11 @@ export async function POST(req: Request) {
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: `
-Return ONLY valid JSON.
+You are a website generator.
 
-Schema:
+Return ONLY valid JSON. No markdown. No explanation.
+
+Format:
 {
   "heroTitle": string,
   "heroSubtitle": string,
@@ -30,13 +32,21 @@ Description: ${description}
 `,
     });
 
+    let text = response.text || "{}";
+
+    // clean any accidental formatting
+    text = text
+      .replace(/```json/g, "")
+      .replace(/```/g, "")
+      .trim();
+
     return Response.json({
-      result: response.text || "{}",
+      result: text,
     });
 
   } catch (error) {
     return Response.json(
-      { error: "API failed" },
+      { error: "AI generation failed" },
       { status: 500 }
     );
   }

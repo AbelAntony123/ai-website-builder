@@ -36,7 +36,15 @@ export default function BusinessForm() {
       let parsed;
 
       try {
-        parsed = JSON.parse(data.result);
+        let cleaned = data.result;
+
+// extra safety
+cleaned = cleaned
+  .replace(/```json/g, "")
+  .replace(/```/g, "")
+  .trim();
+
+parsed = JSON.parse(cleaned);
         setResult(parsed);
       } catch (err) {
         setError("AI returned invalid format. Try again.");
