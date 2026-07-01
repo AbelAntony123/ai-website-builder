@@ -12,42 +12,32 @@ export async function POST(req: Request) {
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: `
-Business Name: ${businessName}
+Return ONLY valid JSON.
 
-Business Type: ${businessType}
-
-Description:
-${description}
-
-Return ONLY valid JSON in this format:
-
+Schema:
 {
-  "heroTitle": "",
-  "heroSubtitle": "",
-  "about": "",
-  "services": [],
-  "cta": ""
+  "heroTitle": string,
+  "heroSubtitle": string,
+  "about": string,
+  "services": string[],
+  "cta": string
 }
 
-Do not include markdown.
-Do not include explanations.
-Only return JSON.
+Business:
+Name: ${businessName}
+Type: ${businessType}
+Description: ${description}
 `,
     });
 
     return Response.json({
-      result: response.text,
+      result: response.text || "{}",
     });
-  } catch (error) {
-    console.error(error);
 
+  } catch (error) {
     return Response.json(
-      {
-        error: "Failed to generate content",
-      },
-      {
-        status: 500,
-      }
+      { error: "API failed" },
+      { status: 500 }
     );
   }
 }
