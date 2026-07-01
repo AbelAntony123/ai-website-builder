@@ -5,7 +5,7 @@ import BusinessForm from "@/components/BusinessForm";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black to-gray-900 text-white">
+    <main className="max-w-5xl mx-auto px-6">
       <Navbar />
       <Hero />
       <Features />

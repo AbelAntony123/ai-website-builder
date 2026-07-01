@@ -6,14 +6,17 @@ export default function BusinessForm() {
   const [businessName, setBusinessName] = useState("");
   const [businessType, setBusinessType] = useState("");
   const [description, setDescription] = useState("");
+
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     setLoading(true);
-    setResult("");
+    setResult(null);
+    setError("");
 
     try {
       const response = await fetch("/api/generate", {
@@ -30,13 +33,19 @@ export default function BusinessForm() {
 
       const data = await response.json();
 
-      setResult(JSON.parse(data.result));
-    } catch (error) {
-      console.error(error);
-      setResult("Something went wrong.");
-    }
+      let parsed;
 
-    setLoading(false);
+      try {
+        parsed = JSON.parse(data.result);
+        setResult(parsed);
+      } catch (err) {
+        setError("AI returned invalid format. Try again.");
+      }
+    } catch (err) {
+      setError("Failed to generate website. Try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -72,51 +81,53 @@ export default function BusinessForm() {
 
         <button
           type="submit"
-          className="w-full p-4 bg-white text-black rounded-lg font-semibold"
+          disabled={loading}
+          className="w-full p-4 bg-white text-black rounded-lg font-semibold disabled:opacity-50"
         >
-          {loading ? "Generating..." : "Generate Website"}
+          {loading ? "Generating AI Website..." : "Generate Website"}
         </button>
+
+        {error && (
+          <p className="text-red-400 text-center mt-2">{error}</p>
+        )}
       </form>
 
       {result && (
-  <div className="mt-10 space-y-6">
-    <div className="bg-gray-800 p-8 rounded-xl">
-      <h1 className="text-4xl font-bold">
-        {result.heroTitle}
-      </h1>
+        <div className="mt-10 space-y-6">
+          <div className="bg-gray-800 p-8 rounded-xl">
+            <h1 className="text-4xl font-bold">
+              {result.heroTitle}
+            </h1>
+            <p className="mt-2 text-gray-300">
+              {result.heroSubtitle}
+            </p>
+          </div>
 
-      <p className="mt-2 text-gray-300">
-        {result.heroSubtitle}
-      </p>
-    </div>
+          <div className="bg-gray-800 p-8 rounded-xl">
+            <h2 className="text-2xl font-bold mb-4">
+              About
+            </h2>
+            <p>{result.about}</p>
+          </div>
 
-    <div className="bg-gray-800 p-8 rounded-xl">
-      <h2 className="text-2xl font-bold mb-4">
-        About
-      </h2>
+          <div className="bg-gray-800 p-8 rounded-xl">
+            <h2 className="text-2xl font-bold mb-4">
+              Services
+            </h2>
+            <ul className="list-disc pl-6">
+              {result.services?.map((service: string) => (
+                <li key={service}>{service}</li>
+              ))}
+            </ul>
+          </div>
 
-      <p>{result.about}</p>
-    </div>
-
-    <div className="bg-gray-800 p-8 rounded-xl">
-      <h2 className="text-2xl font-bold mb-4">
-        Services
-      </h2>
-
-      <ul className="list-disc pl-6">
-        {result.services.map((service: string) => (
-          <li key={service}>{service}</li>
-        ))}
-      </ul>
-    </div>
-
-    <div className="bg-gray-800 p-8 rounded-xl">
-      <h2 className="text-2xl font-bold">
-        {result.cta}
-      </h2>
-    </div>
-  </div>
-)}
+          <div className="bg-gray-800 p-8 rounded-xl text-center">
+            <h2 className="text-2xl font-bold">
+              {result.cta}
+            </h2>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
